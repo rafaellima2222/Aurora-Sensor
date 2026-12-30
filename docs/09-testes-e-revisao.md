@@ -40,6 +40,7 @@ Para repetir: [guia dos testes](../testes/LEIA-ME.md).
 ## O que estes testes não provam
 
 - **Placa real.** O simulador não mede ruído elétrico, alcance do rádio nem a precisão dos sensores.
+- **Fumaça e fogo.** Nenhum ensaio foi feito. O tempo de resposta é desconhecido.
 - **MQ-135.** A resposta ao gás depende de cada peça e da calibração.
 - **Impressão.** O aperto das travas varia com a impressora. As medidas do MQ-135 são supostas.
 - **Docker.** A configuração do Mosquitto foi testada, mas não dentro do contêiner.

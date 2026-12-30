@@ -8,7 +8,10 @@
 Não. Um sensor sozinho e o alarme em grupo funcionam sem os dois. O servidor MQTT serve para histórico e comandos. A internet só acerta a hora.
 
 **Serve como detector de fumaça ou de vazamento de gás?**
-Não. Use detectores certificados para isso. O MQ-135 reage a vários gases e vapores ao mesmo tempo, sem dizer qual nem quanto.
+Não. Ele pode dar um aviso extra de fumaça, mas não substitui detectores certificados. O MQ-135 reage a vários gases e vapores ao mesmo tempo, sem dizer qual nem quanto. Veja [Fumaça e incêndio](10-fumaca-e-incendio.md).
+
+**Ele detecta monóxido de carbono?**
+Não conte com isso. Use um detector de CO próprio.
 
 **O índice de gás é ppm?**
 Não. 100 é o ar limpo da sua calibração. Quanto maior, pior o ar.
