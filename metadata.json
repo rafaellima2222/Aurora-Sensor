@@ -368,6 +368,7 @@
     "Quem publica nos tópicos de comando pode calar os alarmes: restrinja a escrita no servidor MQTT.",
     "Não substitui detector de fumaça ou de gás certificado."
   ],
+  "licenca": "MIT",
   "arquivos": [
     {
       "caminho": "firmware/AuroraSensor/AuroraSensor.ino",

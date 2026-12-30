@@ -87,3 +87,7 @@ Tópicos, mensagens e comandos: [Rede, MQTT e API](docs/06-rede-mqtt-api.md).
 - Troque a senha padrão no primeiro acesso.
 - A página usa HTTP, sem criptografia. Use só na rede local e não abra portas do roteador para a internet.
 - Quem publica nos tópicos de comando pode calar os alarmes. Mantenha a senha e as permissões do servidor MQTT.
+
+## Licença
+
+[MIT](LICENSE), para o programa, a caixa, os desenhos e a documentação. Você pode usar, modificar e vender, desde que mantenha o aviso de autoria. As bibliotecas usadas pelo programa têm as licenças dos próprios autores.
