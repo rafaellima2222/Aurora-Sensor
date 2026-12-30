@@ -1,6 +1,6 @@
 {
   "nome": "Aurora Sensor",
-  "descricao": "Monitor de temperatura, umidade e qualidade do ar com alarme local, página web e envio por MQTT.",
+  "descricao": "Monitor de qualidade do ar, temperatura e umidade com aviso extra de fumaça, alarme em grupo, página web e MQTT. Não substitui detector certificado.",
   "data": "2026-12-30",
   "idioma": "pt-BR",
   "versoes": {

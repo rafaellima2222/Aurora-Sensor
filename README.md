@@ -2,9 +2,9 @@
 
 ![Casa em 3D com um Aurora Sensor na sala, na cozinha, no quarto e na garagem](docs/img/casa-3d.png)
 
-Monitor de **qualidade do ar, temperatura e umidade** com ESP32-C6, alarme sonoro, página web própria e caixa impressa em 3D. Funciona sozinho ou em grupo: quando um sensor dispara, todos tocam a sirene, mesmo sem servidor.
+Monitor de **qualidade do ar, temperatura e umidade** com ESP32-C6, que também dá um **aviso extra de fumaça**. Tem alarme sonoro, página web própria e caixa impressa em 3D. Funciona sozinho ou em grupo: se a cozinha dispara, a sirene toca também no quarto, mesmo sem servidor e sem internet.
 
-> **Atenção:** o Aurora Sensor **não substitui detector de fumaça ou de gás certificado**. O MQ-135 dá um índice de qualidade do ar, não uma medida em ppm.
+> **Atenção:** o Aurora Sensor **não substitui detector de fumaça ou de gás certificado**. O MQ-135 reage à fumaça, mas pode demorar ou não perceber um incêndio real. Use-o junto com detectores certificados, nunca no lugar deles.
 
 ## Escolha a sua opção
 
@@ -20,7 +20,8 @@ Comece pela Opção 1. A Opção 2 é o mesmo aparelho repetido quatro vezes, ma
 
 ## O que ele faz
 
-- Mede temperatura e umidade (DHT22) e um índice de qualidade do ar (MQ-135).
+- Mede temperatura e umidade (DHT22) e um índice de qualidade do ar (MQ-135), que não é uma medida em ppm.
+- Avisa quando o índice de gás sobe, como acontece com fumaça, ou quando o cômodo esquenta demais.
 - Toca a sirene e pisca o LED quando uma leitura passa do limite que você definiu.
 - Tem página web no próprio aparelho para ver as leituras, calibrar, ajustar limites, LED, rede e MQTT.
 - Conversa com até 8 sensores por ESP-NOW, com mensagens assinadas por senha.
@@ -32,6 +33,18 @@ Comece pela Opção 1. A Opção 2 é o mesmo aparelho repetido quatro vezes, ma
 | <img src="docs/img/tela-painel.png" width="190" alt="Tela Painel"> | <img src="docs/img/tela-alarme.png" width="190" alt="Aviso de alarme vindo da Cozinha"> | <img src="docs/img/tela-grupo.png" width="190" alt="Tela Grupo"> | <img src="docs/img/tela-mqtt.png" width="190" alt="Tela MQTT"> |
 
 Todas as telas, explicadas: [Telas e uso](docs/05-telas-e-uso.md).
+
+## Fumaça e incêndio
+
+A fumaça altera a leitura do MQ-135 e faz o índice de gás subir. Ao passar do limite em duas leituras seguidas, o aparelho toca a sirene, avisa os outros cômodos por ESP-NOW e publica o alarme no servidor. A temperatura serve de segundo sinal.
+
+| Ajuda a | Não garante |
+|---|---|
+| ouvir no quarto um alarme que começou na cozinha | perceber todo incêndio, ou a tempo |
+| saber em qual cômodo começou | separar fumaça de álcool, perfume ou fritura |
+| receber o aviso no servidor | funcionar sem energia: não há bateria |
+
+O projeto **nunca foi ensaiado com fumaça ou fogo** e não detecta monóxido de carbono. Limites, configuração e o que fazer se tocar: [Fumaça e incêndio](docs/10-fumaca-e-incendio.md).
 
 ## O aparelho
 
@@ -58,6 +71,7 @@ Tópicos, mensagens e comandos: [Rede, MQTT e API](docs/06-rede-mqtt-api.md).
 7. [Perguntas frequentes](docs/07-faq.md)
 8. [Versões e tentativas](docs/08-versoes-e-tentativas.md)
 9. [Testes e revisão](docs/09-testes-e-revisao.md)
+10. [Fumaça e incêndio](docs/10-fumaca-e-incendio.md)
 
 ## Arquivos finais
 
