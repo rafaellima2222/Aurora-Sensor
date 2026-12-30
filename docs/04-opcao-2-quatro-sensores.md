@@ -13,7 +13,7 @@ São duas redes ao mesmo tempo, e uma não depende da outra:
 
 Repita a [Opção 1](03-opcao-1-um-sensor.md) para cada um, até o passo 7. Use nomes diferentes: Sala, Cozinha, Quarto e Garagem. O nome aparece nos outros quando há alarme.
 
-**Os quatro precisam ter o programa V1.5.**
+**Use a V1.6 nos quatro.** Aparelhos com a V1.5 conversam com ela, então dá para atualizar um de cada vez.
 
 ## 2. Preparar o roteador
 
@@ -121,4 +121,4 @@ mosquitto_pub -h 192.168.1.10 -u servidor -P 'SUA_SENHA' \
 | Roteador fora | leituras e alarme local; o grupo tenta seguir no último canal usado | página pelo Wi-Fi da casa, MQTT |
 | Um sensor fora | os outros três | aparece "sem contato" após 30 s, e o LED dos outros pisca erro |
 
-Sem o roteador, trate o grupo como incerto: mensagens podem se perder enquanto cada sensor tenta reconectar.
+Sem o roteador, os sensores ficam no último canal e procuram a rede a cada 30 segundos. O alarme é repetido a cada meio segundo, mas algumas mensagens podem se perder durante a procura. Isso ainda não foi medido em placa real, então trate o grupo como incerto nessa situação.

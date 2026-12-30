@@ -8,7 +8,7 @@ Este repositório guarda só os arquivos finais. Aqui fica o que mudou e o que n
 
 | Parte | Versão |
 |---|---|
-| Programa | V1.5 |
+| Programa | V1.6 |
 | Esquema elétrico | 4.4 |
 | Placa perfurada | 1.1 |
 | Caixa | v3 |
@@ -53,7 +53,19 @@ O primeiro aparelho foi montado antes deste desenho, com o MQ-135 no GPIO0. Veja
 | V1.2 | buzzer ativo, com opção para passivo |
 | V1.3 | LED colorido da placa para diagnóstico |
 | V1.4 | MQ-135 no GPIO6 |
-| **V1.5** | correções da revisão completa, abaixo |
+| V1.5 | correções da revisão completa, abaixo |
+| **V1.6** | correções da segunda revisão, abaixo |
+
+### Correções da V1.6
+
+- Num grupo, o LED piscava "erro" por um instante, de vez em quando, com tudo funcionando.
+- A rede própria podia ligar logo na partida ou na primeira queda do Wi-Fi, em vez de esperar 30 segundos.
+- Com o roteador fora, a placa procurava a rede sem parar, trocando de canal, o que atrapalhava o alarme em grupo. Agora procura a cada 30 segundos.
+- Um celular preso à rede própria não impede mais a volta ao Wi-Fi da casa.
+- Com TLS, um servidor que não respondia podia travar a página por até 2 minutos. Agora o limite é de 8 segundos.
+- Ao renovar o prazo da sirene desabilitada, o servidor continuava com o prazo antigo.
+- Ao trocar de grupo, os sensores do grupo antigo ficavam na lista como "sem contato".
+- O tempo ligado voltava a zero a cada 49 dias, e a página podia mostrar "1 h 60 min".
 
 ### Correções da V1.5
 

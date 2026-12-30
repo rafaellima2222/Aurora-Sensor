@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Roda todos os testes. Leva cerca de 10 minutos.
+# Roda todos os testes. Leva cerca de 15 minutos.
 cd "$(dirname "$0")"
 falhou=0
 for t in teste_*.py; do

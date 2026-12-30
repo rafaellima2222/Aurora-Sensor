@@ -7,10 +7,10 @@
     "esquema": "4.4",
     "caixa": "v3",
     "placa": "1.1",
-    "programa": "V1.5"
+    "programa": "V1.6"
   },
   "situacao": {
-    "programa": "compila sem erros nos pacotes esp32 3.3.13 e 4.0.0; 131 testes aprovados em simulador; resultado em placa real ainda não registrado",
+    "programa": "compila sem erros nos pacotes esp32 3.3.13 e 4.0.0; 145 testes aprovados em simulador; resultado em placa real ainda não registrado",
     "placa": "ligações conferidas por programa; montagem física pendente",
     "caixa": "modelada e conferida em 3D; impressão pendente",
     "servidor_mqtt": "configuração testada com Mosquitto; docker-compose ainda não executado"
@@ -372,18 +372,18 @@
   "arquivos": [
     {
       "caminho": "firmware/AuroraSensor/AuroraSensor.ino",
-      "bytes": 45916,
-      "sha256": "261253cb1980e83f2a678c4b21ba7a72c5c498b527b763eaaefbbf69704a3c28"
+      "bytes": 47358,
+      "sha256": "4d69b59b3ba82772868821c72638f2fe99e536a0c2f93a9255871772ee049cc4"
     },
     {
       "caminho": "firmware/AuroraSensor/pagina.h",
-      "bytes": 19473,
-      "sha256": "7fd78759a4d60ac500af3962c3a8823a65e49a1947ca71c1b8d66c373cd704a5"
+      "bytes": 19476,
+      "sha256": "77b29fe9b56d449540db746e90fe9f839aa560fb6dd87cb2f02d24883c6e47ec"
     },
     {
       "caminho": "firmware/AuroraSensor/pagina.html",
-      "bytes": 19349,
-      "sha256": "e0118d67cb84d241177ae7acce6674b5e742ec116efdd15435a7e8a2f7c8e508"
+      "bytes": 19352,
+      "sha256": "6df4378fee2ef0bc7e4fd0c6c55acfcfd41ead3013a1408c4e57f10fbe3386e8"
     },
     {
       "caminho": "firmware/gera_pagina.py",

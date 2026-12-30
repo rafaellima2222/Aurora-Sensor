@@ -1,3 +1,3 @@
 #pragma once
 #include "WiFi.h"
-struct WiFiClientSecure:WiFiClient{void setCACert(const char*){}};
+struct WiFiClientSecure:WiFiClient{void setCACert(const char*){}void setHandshakeTimeout(unsigned long){}};

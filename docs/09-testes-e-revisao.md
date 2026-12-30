@@ -2,14 +2,14 @@
 
 [Início](../README.md)
 
-Revisão completa de 30/12/2026, na versão V1.5.
+Revisão completa de 30/12/2026, na versão V1.6.
 
 ## Programa
 
 | Compilação | Memória de programa | RAM | Resultado |
 |---|---|---|---|
-| esp32 4.0.0 | 1.381.797 bytes (70%) | 49.820 bytes (15%) | sem erros |
-| esp32 3.3.13 | 1.319.559 bytes (67%) | 48.732 bytes (14%) | sem erros |
+| esp32 4.0.0 | 1.382.263 bytes (70%) | 49.836 bytes (15%) | sem erros |
+| esp32 3.3.13 | 1.320.019 bytes (67%) | 48.740 bytes (14%) | sem erros |
 
 O simulador compila **o mesmo `AuroraSensor.ino`** para rodar no computador, com sensores, rádio e Wi-Fi simulados.
 
@@ -20,8 +20,9 @@ O simulador compila **o mesmo `AuroraSensor.ino`** para rodar no computador, com
 | `teste_comandos.py` | comandos do servidor | 17 |
 | `teste_led_rgb.py` | cores do LED da placa | 8 |
 | `teste_revisao_v15.py` | os defeitos corrigidos na V1.5 | 10 |
+| `teste_revisao_v16.py` | os defeitos corrigidos na V1.6 | 14 |
 | `teste_mosquitto.py` | quatro sensores com Mosquitto de verdade e as permissões deste repositório | 10 |
-| **Total** | | **131, nenhuma falha** |
+| **Total** | | **145, nenhuma falha** |
 
 Para repetir: [guia dos testes](../testes/LEIA-ME.md).
 
@@ -40,6 +41,7 @@ Para repetir: [guia dos testes](../testes/LEIA-ME.md).
 ## O que estes testes não provam
 
 - **Placa real.** O simulador não mede ruído elétrico, alcance do rádio nem a precisão dos sensores.
+- **Wi-Fi e TLS.** A nova reconexão e o limite de 8 segundos do TLS foram conferidos no código da Espressif e, em parte, no simulador. Falta medir em placa real, desligando o roteador.
 - **Fumaça e fogo.** Nenhum ensaio foi feito. O tempo de resposta é desconhecido.
 - **MQ-135.** A resposta ao gás depende de cada peça e da calibração.
 - **Impressão.** O aperto das travas varia com a impressora. As medidas do MQ-135 são supostas.

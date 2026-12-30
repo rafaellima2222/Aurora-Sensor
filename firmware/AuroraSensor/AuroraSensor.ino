@@ -1,5 +1,5 @@
 /*
-  AURORA SENSOR - programa V1.5
+  AURORA SENSOR - programa V1.6
   Placa: ESP32-C6-DevKitC-1 | Esquema eletrico: revisao 4.4
 
   Arduino IDE:
@@ -32,7 +32,7 @@
 #include <DHT.h>
 #include "pagina.h"
 
-#define VERSAO "V1.5"
+#define VERSAO "V1.6"
 
 // ---------- pinos (esquema rev. 4.4) ----------
 const uint8_t PIN_GAS = 6;      // J1-5,  meio do divisor R1/R2 (era GPIO0, J1-7, ate o esquema 4.3)
@@ -120,6 +120,16 @@ Par pares[MAX_PARES];
 const uint8_t REPETE = 4;
 struct Aviso { uint8_t tipo, cmd, vezes; uint32_t arg; };
 Aviso avSilencio = {0, 0, 0, 0}, avComando = {0, 0, 0, 0};   // protegidos pela trava
+
+// Marca de tempo para guardar: 0 significa "nunca", entao so o instante 0 e trocado por 1.
+// (Usar "millis() | 1" podia marcar 1 ms no futuro, e "agora - marca" virava um numero enorme.)
+uint32_t marca() { uint32_t t = millis(); return t ? t : 1; }
+uint32_t ligadoHa() {                  // segundos desde que ligou; so o loop chama. Nao zera aos 49 dias
+  static uint32_t antes = 0, voltas = 0; uint32_t t = millis();
+  if (t < antes) voltas++;
+  antes = t; return (uint32_t)((((uint64_t)voltas << 32) | t) / 1000);
+}
+uint32_t faltaS(uint32_t ate) { int32_t d = ate ? (int32_t)(ate - millis()) : 0; return d > 0 ? d / 1000 : 0; }
 
 String idChip;
 DHT dht(PIN_DHT, DHT22);
@@ -379,7 +389,7 @@ void recebeNow(const esp_now_recv_info_t *info, const uint8_t *dados, int len) {
     if (!livre) { SOLTA(); return; }           // grupo cheio
     p = livre; memset(p, 0, sizeof *p); p->usado = true; memcpy(p->mac, info->src_addr, 6); paresMudou = true;
   }
-  p->boot = m.boot; p->seq = m.seq; p->visto = millis() | 1;
+  p->boot = m.boot; p->seq = m.seq; p->visto = marca();
   char nome[25]; memcpy(nome, m.nome, 24); nome[24] = 0;
   if (strcmp(nome, p->nome)) { strlcpy(p->nome, nome, sizeof p->nome); paresMudou = true; }
   if (m.tipo == MSG_ESTADO) { p->mapa = m.mapa & 7; p->flags = m.flags; memcpy(p->v, m.v, sizeof p->v); }
@@ -581,7 +591,7 @@ void tarefaControle(void *) {
     }
 
     if (digitalRead(PIN_BOOT) == LOW) {          // resgate
-      if (!tBoot) tBoot = millis() | 1;
+      if (!tBoot) tBoot = marca();
       else if (millis() - tBoot > 5000) {
         TRAVA();
         cfg.ssid = ""; cfg.wsenha = ""; cfg.dhcp = true; cfg.senha = SENHA_PADRAO; grava();
@@ -641,10 +651,13 @@ void cuidaWifi() {
     }
     if (apLigado && t - comRede > 60000 && WiFi.softAPgetStationNum() == 0) { WiFi.softAPdisconnect(true); WiFi.mode(WIFI_STA); apLigado = false; }
   } else {
-    if (!semRede) { semRede = t | 1; tTenta = t; }
+    // o nucleo nao reconecta sozinho (ver setup): ele procuraria a rede sem parar, trocando de
+    // canal, e o grupo perderia mensagens justamente com o roteador fora
+    if (!semRede) { semRede = t = marca(); tTenta = antes ? t - 27000 : t; }   // caiu agora: tenta em 3 s
     if (!apLigado && (!cfg.ssid.length() || t - semRede > 30000)) ligaAp();
-    // com alguem na rede propria, nao tenta reconectar: a troca de canal derrubaria a pagina
-    if (cfg.ssid.length() && t - tTenta > 30000 && !(apLigado && WiFi.softAPgetStationNum() > 0)) { tTenta = t; WiFi.disconnect(); conectaWifi(); }
+    // com alguem na rede propria, espera mais: a troca de canal derruba a pagina por alguns segundos
+    uint32_t pausa = apLigado && WiFi.softAPgetStationNum() > 0 ? 180000UL : 30000UL;
+    if (cfg.ssid.length() && t - tTenta > pausa) { tTenta = t; WiFi.disconnect(); conectaWifi(); }
   }
   antes = con;
 }
@@ -700,7 +713,7 @@ void chegouMqtt(char *topico, uint8_t *dados, unsigned int len) {
 }
 
 void cuidaMqtt() {
-  static uint32_t tTenta = 0, tEnvia = 0, espera = 0; static int mapaAntes = -1, sirAntes = -1;
+  static uint32_t tTenta = 0, tEnvia = 0, espera = 0; static int mapaAntes = -1, sirAntes = -1; static uint32_t offAntes = 0;
   if (!cfg.mqttOn) { erroMqtt = ""; if (mqtt.connected()) mqtt.disconnect(); return; }
   if (WiFi.status() != WL_CONNECTED) { erroMqtt = "sem Wi-Fi"; return; }
   if (!mqtt.connected()) {
@@ -709,7 +722,7 @@ void cuidaMqtt() {
     if (cfg.tls) {
       if (!caPem.length()) { erroMqtt = "TLS ligado sem certificado"; return; }
       if (time(nullptr) < 1700000000) { erroMqtt = "aguardando a hora da internet para o TLS"; espera = 3000; return; }
-      netTls.setCACert(caPem.c_str()); netTls.setConnectionTimeout(4000); mqtt.setClient(netTls);
+      netTls.setCACert(caPem.c_str()); netTls.setConnectionTimeout(4000); netTls.setHandshakeTimeout(8); mqtt.setClient(netTls);
     } else { netSimples.setConnectionTimeout(3000); mqtt.setClient(netSimples); }
     mqtt.setServer(cfg.host.c_str(), cfg.porta); mqtt.setSocketTimeout(4); mqtt.setKeepAlive(30);
     String st = cfg.topico + "/status";
@@ -732,11 +745,11 @@ void cuidaMqtt() {
   int mapa = 0;
   for (int i = 0; i < NS; i++) if (e.al[i]) mapa |= 1 << i;
   TRAVA(); uint32_t off = sireneOffAte; String org = sireneOrigem; SOLTA();
-  uint32_t resta = off ? (off - millis()) / 1000 : 0;
-  if ((int)(off != 0) != sirAntes) {             // estado da sirene mudou: avisa o servidor
+  bool prazoNovo = off && sirAntes == 1 && abs((int32_t)(off - offAntes)) > 2000;   // 2 s: ignora as repeticoes do grupo
+  if ((int)(off != 0) != sirAntes || prazoNovo) {   // estado ou prazo da sirene mudou: avisa o servidor
     JsonDocument d; baseMsg(d); d["habilitada"] = off == 0;
-    if (off) { d["restante_s"] = resta; d["origem"] = org; }
-    if (publica("sirene", d, true)) sirAntes = off != 0;
+    if (off) { d["restante_s"] = faltaS(off); d["origem"] = org; }
+    if (publica("sirene", d, true)) { sirAntes = off != 0; offAntes = off; }
   }
   if (mapa != mapaAntes) {                       // mudou: avisa na hora
     JsonDocument d; baseMsg(d); d["ativo"] = mapa != 0;
@@ -751,7 +764,7 @@ void cuidaMqtt() {
     poeSensores(d.as<JsonObject>(), e, cfg.c);
     d["gas_v"] = cfg.c.s[GAS].on ? roundf(e.vAO * 1000) / 1000.0f : 0;
     d["alarme"] = mapa != 0; d["teste"] = e.teste; d["remoto"] = e.remoto; d["sirene"] = off == 0;
-    d["rssi"] = WiFi.RSSI(); d["uptime"] = millis() / 1000; d["fw"] = VERSAO;
+    d["rssi"] = WiFi.RSSI(); d["uptime"] = ligadoHa(); d["fw"] = VERSAO;
     publica("telemetria", d, false);
   }
 }
@@ -776,7 +789,7 @@ void rotaEstado() {
   if (!entra(false)) return;
   TRAVA(); Estado e = est; SOLTA();
   JsonDocument d;
-  d["nome"] = cfg.nome; d["id"] = idChip; d["fw"] = VERSAO; d["uptime"] = millis() / 1000;
+  d["nome"] = cfg.nome; d["id"] = idChip; d["fw"] = VERSAO; d["uptime"] = ligadoHa();
   d["senhaPadrao"] = cfg.senha == SENHA_PADRAO;
   JsonObject w = d["wifi"].to<JsonObject>();
   bool con = WiFi.status() == WL_CONNECTED;
@@ -793,7 +806,7 @@ void rotaEstado() {
   g["v"] = roundf(e.vAO * 1000) / 1000.0f; g["cal"] = cfg.c.r0 > 0; g["aquece"] = e.aquecendo;
   d["silenciado"] = e.silenciado; d["teste"] = e.teste; d["buzzer"] = cfg.c.buzOn; d["lido"] = e.lido;
   TRAVA(); uint32_t off = sireneOffAte; String org = sireneOrigem; SOLTA();
-  d["sireneOff"] = off ? (int32_t)((off - millis()) / 1000) : 0; d["sireneOrigem"] = org;
+  d["sireneOff"] = faltaS(off); d["sireneOrigem"] = org;
   JsonObject gr = d["grupo"].to<JsonObject>();
   gr["on"] = grupoAtivo; gr["remoto"] = e.remoto; gr["erro"] = e.erroGrupo; gr["canal"] = canalAp; gr["mac"] = macTexto(meuMac); gr["recusadas"] = nowRecusadas;
   JsonArray l = gr["pares"].to<JsonArray>();
@@ -833,7 +846,12 @@ void rotaCfgGrava() {
   }
   bool reinicia = !j["rede"].isNull() || !j["nome"].isNull() || n.senha != cfg.senha || n.c.buzAtivo != buzAtivoBoot;
   if (!j["mqtt"].isNull()) despedeMqtt();        // antes da troca: usa o topico antigo
-  TRAVA(); cfg = n; preparaGrupo(); bool gravou = grava(); SOLTA();
+  bool outroGrupo = n.grupoNome != cfg.grupoNome || n.grupoSenha != cfg.grupoSenha;
+  TRAVA();
+  cfg = n; preparaGrupo(); bool gravou = grava();
+  // trocou de grupo: os sensores do grupo antigo ficariam na lista como "sem contato"
+  if (outroGrupo) { for (auto &p : pares) p.usado = false; paresMudou = true; }
+  SOLTA();
   if (!gravou) { respondeErro("Não consegui gravar na memória."); return; }
   JsonDocument d; d["ok"] = true; d["reinicia"] = reinicia; responde(200, d);
   if (reinicia) reiniciaEm = millis() + 1500;
@@ -915,6 +933,7 @@ void setup() {
   WiFi.persistent(false);
   WiFi.setHostname(hostLocal().c_str());
   WiFi.mode(WIFI_STA); WiFi.setSleep(false);
+  WiFi.setAutoReconnect(false);                  // quem reconecta e cuidaWifi()
   WiFi.macAddress(meuMac);
   if (esp_now_init() == ESP_OK) {
     esp_now_register_recv_cb(recebeNow);
@@ -940,6 +959,7 @@ void setup() {
 }
 
 void loop() {
+  ligadoHa();                                    // precisa ver cada volta do millis()
   web.handleClient();
   cuidaWifi();
   cuidaMqtt();

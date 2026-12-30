@@ -93,7 +93,7 @@ Compare com outro medidor e use **Calcular ajuste**. Veja se as entradas de ar e
 Confira, nesta ordem: mesmo nome e mesma senha de grupo, mesma rede Wi-Fi, mesmo canal (aparece na aba Grupo) e distância.
 
 **Apaguei a memória de um sensor e os outros o ignoram.**
-Na V1.5 ele volta a ser aceito assim que pega a hora da internet. Sem internet, toque em **Tirar da lista** nos outros, ou reinicie-os.
+A partir da V1.5, ele volta a ser aceito assim que pega a hora da internet. Sem internet, toque em **Tirar da lista** nos outros, ou reinicie-os.
 
 **O que acontece se o servidor cair?**
 O alarme em grupo continua. As leituras desse período não são guardadas no sensor.

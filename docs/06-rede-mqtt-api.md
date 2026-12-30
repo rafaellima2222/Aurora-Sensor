@@ -54,7 +54,7 @@ O `offline` é publicado pelo próprio servidor quando o sensor some sem avisar.
 ```json
 {"id":"aurora-513a10","nome":"Sala","temp":24.6,"umid":55,"gas":100,"gas_v":0.9,
  "ts":1798646400,"alarme":false,"teste":false,"remoto":false,"sirene":true,
- "rssi":-55,"uptime":8010,"fw":"V1.5"}
+ "rssi":-55,"uptime":8010,"fw":"V1.6"}
 ```
 
 | Campo | Significado |

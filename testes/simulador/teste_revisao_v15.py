@@ -47,6 +47,6 @@ p=E_(1)['grupo']['pares'][0];ck('sensor zerado e aceito de novo',p['online'] and
 req(0,'/api/config',{'nome':'Escritório do andar 2 açã'});time.sleep(10);n=E_(1)['grupo']['pares'][0]['nome'];ck('nome longo sem letra quebrada','\ufffd' not in n and 'Escrit' in n,n)
 # 6 virada dos 49 dias: millis() volta a zero sem voltar a aquecer
 desliga(0);liga(0,str(2**32-25000));time.sleep(8);a=E_(0);time.sleep(24);b=E_(0)
-ck('virada do millis nao volta a aquecer',not a['sens']['gas']['aquece'] and b['uptime']<100 and not b['sens']['gas']['aquece'],(a['uptime'],b['uptime'],b['sens']['gas']))
+ck('virada do millis nao volta a aquecer',not a['sens']['gas']['aquece'] and b['uptime']>a['uptime']+15 and not b['sens']['gas']['aquece'],(a['uptime'],b['uptime'],b['sens']['gas']))
 for i in P:P[i].kill()
 br.kill();print(N)

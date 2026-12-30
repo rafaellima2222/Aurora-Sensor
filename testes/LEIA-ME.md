@@ -11,7 +11,7 @@ cd testes/simulador
 pip install -r requirements.txt
 bash preparar.sh     # baixa as bibliotecas em versões fixas
 bash compilar.sh
-bash rodar.sh        # cerca de 10 minutos
+bash rodar.sh        # cerca de 15 minutos
 ```
 
 `python3 telas.py ../../docs/img` refaz as imagens das telas (rode depois de `teste_mosquitto.py`, com o Google Chrome instalado).

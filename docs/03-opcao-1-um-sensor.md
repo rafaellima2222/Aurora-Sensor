@@ -32,7 +32,7 @@ Faça isto com a **ESP32 fora da placa** e sem a fonte de 5 V.
 2. Escolha a placa **ESP32C6 Dev Module**.
 3. Em **Partition Scheme**, escolha **Minimal SPIFFS (1.9MB APP with OTA)**. Sem isso o programa não cabe.
 4. Conecte o cabo na porta USB marcada **UART**, escolha a porta e grave.
-5. Abra o monitor serial em 115200. Deve aparecer `Aurora Sensor V1.5` e o nome da rede do aparelho.
+5. Abra o monitor serial em 115200. Deve aparecer `Aurora Sensor V1.6` e o nome da rede do aparelho.
 
 A primeira compilação demora alguns minutos. As seguintes são mais rápidas.
 

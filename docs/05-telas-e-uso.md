@@ -2,7 +2,7 @@
 
 [Início](../README.md)
 
-As imagens são do programa V1.5 rodando no simulador, com quatro sensores e um servidor Mosquitto.
+As imagens são do programa V1.6 rodando no simulador, com quatro sensores e um servidor Mosquitto.
 
 ## Painel
 
@@ -57,7 +57,7 @@ Nome e senha iguais em todos. Desmarque **Tocar a sirene quando outro sensor dis
 
 <img src="img/tela-rede.png" width="300" alt="Tela Rede">
 
-Só redes de 2,4 GHz. Se o Wi-Fi da casa ficar fora por 30 segundos, o aparelho liga a rede própria `Aurora-XXXXXX`, com a mesma senha da página.
+Só redes de 2,4 GHz. Se o Wi-Fi da casa ficar fora por 30 segundos, o aparelho liga a rede própria `Aurora-XXXXXX`, com a mesma senha da página. Ele continua tentando voltar ao Wi-Fi a cada 30 segundos, ou a cada 3 minutos se houver alguém na rede própria. A página cai por alguns segundos em cada tentativa.
 
 ## MQTT
 

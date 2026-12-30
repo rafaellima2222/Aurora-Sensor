@@ -77,7 +77,7 @@ Tópicos, mensagens e comandos: [Rede, MQTT e API](docs/06-rede-mqtt-api.md).
 
 | Pasta | Conteúdo | Versão |
 |---|---|---|
-| [`firmware/AuroraSensor`](firmware/AuroraSensor) | programa para o Arduino IDE | V1.5 |
+| [`firmware/AuroraSensor`](firmware/AuroraSensor) | programa para o Arduino IDE | V1.6 |
 | [`hardware/esquema`](hardware/esquema) | esquema elétrico em PNG e PDF | 4.4 |
 | [`hardware/placa`](hardware/placa) | frente, traseira e gabarito 1:1 da placa perfurada | 1.1 |
 | [`hardware/caixa`](hardware/caixa) | STL para imprimir, STEP e código paramétrico | v3 |
@@ -89,7 +89,7 @@ Tópicos, mensagens e comandos: [Rede, MQTT e API](docs/06-rede-mqtt-api.md).
 
 | Parte | Já conferido | Ainda falta |
 |---|---|---|
-| Programa V1.5 | compila sem erros nos pacotes esp32 3.3.13 e 4.0.0; 131 testes aprovados em simulador | registrar o resultado em placa real |
+| Programa V1.6 | compila sem erros nos pacotes esp32 3.3.13 e 4.0.0; 145 testes aprovados em simulador | registrar o resultado em placa real |
 | Placa 1.1 | ligações comparadas por programa com o esquema 4.4 | montagem física |
 | Caixa v3 | modelo fechado e encaixe conferido em 3D | impressão, e medir o seu MQ-135 antes |
 | Servidor MQTT | configuração testada com Mosquitto de verdade | o `docker-compose.yml` ainda não foi executado |
