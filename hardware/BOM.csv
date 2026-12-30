@@ -1,0 +1,24 @@
+Item,Quantidade por sensor,Quantidade para 4,Referência,Observação
+Placa ESP32-C6-DevKitC-1,1,4,U1,com pinos soldados
+Módulo MQ-135,1,4,,com saída analógica AO; meça antes de imprimir a caixa
+Sensor DHT22 (AM2302),1,4,,versão de 4 pinos sem plaquinha
+Buzzer ativo 5 V,1,4,BZ1,12 mm de diâmetro
+LED 5 mm,1,4,LED1,
+Transistor NPN BC547,1,4,Q1,ou BC338; não use PN2222A
+Diodo 1N4148,1,4,D1,faixa no +5 V
+Resistor 20 kΩ 1% 1/4 W,1,4,R1,
+Resistor 10 kΩ 1% 1/4 W,3,12,"R2, R3, R5",
+Resistor 1 kΩ 1/4 W,1,4,R4,
+Resistor 330 Ω 1/4 W,1,4,R7,
+Capacitor cerâmico 100 nF,3,12,"C1, C2, C3",
+Capacitor eletrolítico 470 µF / 10 V,1,4,C4,ou tensão maior com até 10 mm de diâmetro
+Placa perfurada 5 × 7 cm,1,4,,18 × 24 furos com ilhas separadas
+Barra de pinos fêmea 1 × 16,2,8,"J1, J3","passo 2,54 mm"
+Fio com terminal fêmea (Dupont),6,24,,para MQ-135 e DHT22
+Fio flexível 24 AWG (metros),2,8,,
+Fonte 5 V / 2 A com plugue P4,1,4,,"5,5 × 2,1 mm com positivo no centro"
+Jack P4 fêmea de painel,1,4,,furo de 8 mm
+Filamento PETG (kg),0.13,0.52,,
+Bastão de cola quente de alta temperatura,1,4,,
+"Abraçadeira de nylon 2,5 × 100 mm",1,4,,
+Parafuso de parede 4 mm,2,8,,bucha se a parede for de alvenaria

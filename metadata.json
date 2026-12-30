@@ -1,0 +1,468 @@
+{
+  "nome": "Aurora Sensor",
+  "descricao": "Monitor de temperatura, umidade e qualidade do ar com alarme local, página web e envio por MQTT.",
+  "data": "2026-12-30",
+  "idioma": "pt-BR",
+  "versoes": {
+    "esquema": "4.4",
+    "caixa": "v3",
+    "placa": "1.1",
+    "programa": "V1.5"
+  },
+  "situacao": {
+    "programa": "compila sem erros nos pacotes esp32 3.3.13 e 4.0.0; 131 testes aprovados em simulador; resultado em placa real ainda não registrado",
+    "placa": "ligações conferidas por programa; montagem física pendente",
+    "caixa": "modelada e conferida em 3D; impressão pendente",
+    "servidor_mqtt": "configuração testada com Mosquitto; docker-compose ainda não executado"
+  },
+  "hardware": {
+    "placa": "ESP32-C6-DevKitC-1",
+    "alimentacao": "5 V / 2 A, jack P4 5,5 x 2,1 mm, positivo no centro",
+    "pinos": [
+      {
+        "gpio": 6,
+        "conector": "J1-5",
+        "funcao": "MQ-135 AO, pelo divisor R1 20k / R2 10k (0 a 1,67 V)"
+      },
+      {
+        "gpio": 1,
+        "conector": "J1-8",
+        "funcao": "DHT22 DATA"
+      },
+      {
+        "gpio": 2,
+        "conector": "J1-12",
+        "funcao": "buzzer ativo 5 V (liga/desliga), por R4 e Q1, com D1 1N4148 de proteção"
+      },
+      {
+        "gpio": 3,
+        "conector": "J1-13",
+        "funcao": "LED1, por R7"
+      },
+      {
+        "gpio": 8,
+        "conector": "LED RGB da placa",
+        "funcao": "diagnóstico por cor com a tampa aberta"
+      },
+      {
+        "gpio": 9,
+        "conector": "botão BOOT da placa",
+        "funcao": "resgate: segurar 5 s"
+      }
+    ]
+  },
+  "programa": {
+    "arquivo_principal": "firmware/AuroraSensor/AuroraSensor.ino",
+    "ambiente": "Arduino IDE",
+    "pacote_placa": "esp32 by Espressif Systems 3.3.13 ou 4.0.0",
+    "placa_no_ide": "ESP32C6 Dev Module",
+    "particao": "Minimal SPIFFS (1.9MB APP with OTA)",
+    "bibliotecas": [
+      "ArduinoJson 7.4.2",
+      "PubSubClient 2.8",
+      "DHT sensor library 1.4.7",
+      "Adafruit Unified Sensor 1.2.0"
+    ]
+  },
+  "grupo": {
+    "tecnologia": "ESP-NOW broadcast",
+    "maximo_sensores": 8,
+    "regra": "alarme em qualquer sensor toca a sirene em todos",
+    "silencio": "silenciar em qualquer página cala todos",
+    "sem_contato_s": 30,
+    "envio_s": {
+      "normal": 2,
+      "alarme_ou_teste": 0.5
+    },
+    "seguranca": "HMAC-SHA256 com a senha do grupo e contador anti-repetição; conteúdo não cifrado",
+    "requisito": "mesmo nome e senha de grupo, mesma rede Wi-Fi (mesmo canal)"
+  },
+  "rede": {
+    "comunicacao": "Wi-Fi 2,4 GHz e ESP-NOW",
+    "pagina": "http://192.168.4.1 no primeiro acesso",
+    "usuario": "admin",
+    "senha": "padrão descrita em docs/03-opcao-1-um-sensor.md; trocar no primeiro acesso"
+  },
+  "mqtt": {
+    "servidor": "Mosquitto (pasta servidor-mqtt)",
+    "porta_padrao": 1883,
+    "tls": "opcional, com certificado PEM",
+    "topico_base": "auroralab/aurora-xxxxxx",
+    "intervalo_padrao_s": 30,
+    "topicos": {
+      "status": {
+        "conteudo": "online ou offline",
+        "retido": true
+      },
+      "telemetria": {
+        "campos": [
+          "id",
+          "nome",
+          "ts",
+          "temp",
+          "umid",
+          "gas",
+          "gas_v",
+          "alarme",
+          "teste",
+          "remoto",
+          "sirene",
+          "rssi",
+          "uptime",
+          "fw"
+        ],
+        "retido": false
+      },
+      "alarme": {
+        "campos": [
+          "id",
+          "nome",
+          "ts",
+          "ativo",
+          "sensores",
+          "valores"
+        ],
+        "retido": true
+      },
+      "sirene": {
+        "campos": [
+          "id",
+          "nome",
+          "ts",
+          "habilitada",
+          "restante_s",
+          "origem"
+        ],
+        "retido": true
+      }
+    },
+    "comandos": {
+      "topico_todos": "auroralab/todos/comando",
+      "topico_um": "<base>/comando",
+      "acoes": {
+        "silenciar": "cala as sirenes agora",
+        "desabilitar": "desliga a sirene por \"minutos\" (0,1 a 1440, padrão 60); detecção continua",
+        "habilitar": "religa a sirene"
+      },
+      "repasse": "comando para todos é repassado pelo grupo ESP-NOW"
+    },
+    "unidades": {
+      "temp": "°C",
+      "umid": "%",
+      "gas": "índice, 100 = ar limpo da calibração",
+      "gas_v": "V",
+      "ts": "segundos Unix",
+      "rssi": "dBm",
+      "uptime": "s"
+    }
+  },
+  "placa": {
+    "medidas_mm": [
+      50,
+      70
+    ],
+    "furos": [
+      18,
+      24
+    ],
+    "tipo": "ilhas separadas",
+    "pontes_de_fio": 0,
+    "posicao_esp32": "USB para cima, antena para baixo, J1 na coluna J",
+    "conectores": {
+      "jack": {
+        "Q14": "+5V",
+        "R14": "GND"
+      },
+      "mq135": {
+        "P16": "AO",
+        "Q16": "5V",
+        "R16": "GND"
+      },
+      "dht22": {
+        "L20": "DATA",
+        "L21": "GND",
+        "L22": "3V3"
+      },
+      "led": {
+        "L2": "GND",
+        "L3": "LED"
+      }
+    }
+  },
+  "caixa": {
+    "medidas_mm": {
+      "largura": 76.8,
+      "altura_com_abas": 164.8,
+      "profundidade": 35.4
+    },
+    "placa_interna_mm": [
+      50,
+      70
+    ],
+    "fechamento": "6 travas de pressão",
+    "medidas_supostas_mm": {
+      "mq135_altura": 17,
+      "mq135_plaquinha": [
+        32,
+        20
+      ],
+      "mq135_cabeca_diametro": 20
+    },
+    "impressao": {
+      "material": "PETG",
+      "camada_mm": 0.2,
+      "paredes": 3,
+      "preenchimento_pct": 20,
+      "suportes": false,
+      "peso_max_g": 130
+    }
+  },
+  "bom": {
+    "quantidades": "por sensor",
+    "arquivo": "hardware/BOM.csv",
+    "itens": [
+      {
+        "item": "Placa ESP32-C6-DevKitC-1",
+        "qtd": 1,
+        "ref": "U1",
+        "obs": "com pinos soldados"
+      },
+      {
+        "item": "Módulo MQ-135",
+        "qtd": 1,
+        "ref": "",
+        "obs": "com saída analógica AO; meça antes de imprimir a caixa"
+      },
+      {
+        "item": "Sensor DHT22 (AM2302)",
+        "qtd": 1,
+        "ref": "",
+        "obs": "versão de 4 pinos sem plaquinha"
+      },
+      {
+        "item": "Buzzer ativo 5 V",
+        "qtd": 1,
+        "ref": "BZ1",
+        "obs": "12 mm de diâmetro"
+      },
+      {
+        "item": "LED 5 mm",
+        "qtd": 1,
+        "ref": "LED1",
+        "obs": ""
+      },
+      {
+        "item": "Transistor NPN BC547",
+        "qtd": 1,
+        "ref": "Q1",
+        "obs": "ou BC338; não use PN2222A"
+      },
+      {
+        "item": "Diodo 1N4148",
+        "qtd": 1,
+        "ref": "D1",
+        "obs": "faixa no +5 V"
+      },
+      {
+        "item": "Resistor 20 kΩ 1% 1/4 W",
+        "qtd": 1,
+        "ref": "R1",
+        "obs": ""
+      },
+      {
+        "item": "Resistor 10 kΩ 1% 1/4 W",
+        "qtd": 3,
+        "ref": "R2, R3, R5",
+        "obs": ""
+      },
+      {
+        "item": "Resistor 1 kΩ 1/4 W",
+        "qtd": 1,
+        "ref": "R4",
+        "obs": ""
+      },
+      {
+        "item": "Resistor 330 Ω 1/4 W",
+        "qtd": 1,
+        "ref": "R7",
+        "obs": ""
+      },
+      {
+        "item": "Capacitor cerâmico 100 nF",
+        "qtd": 3,
+        "ref": "C1, C2, C3",
+        "obs": ""
+      },
+      {
+        "item": "Capacitor eletrolítico 470 µF / 10 V",
+        "qtd": 1,
+        "ref": "C4",
+        "obs": "ou tensão maior com até 10 mm de diâmetro"
+      },
+      {
+        "item": "Placa perfurada 5 × 7 cm",
+        "qtd": 1,
+        "ref": "",
+        "obs": "18 × 24 furos com ilhas separadas"
+      },
+      {
+        "item": "Barra de pinos fêmea 1 × 16",
+        "qtd": 2,
+        "ref": "J1, J3",
+        "obs": "passo 2,54 mm"
+      },
+      {
+        "item": "Fio com terminal fêmea (Dupont)",
+        "qtd": 6,
+        "ref": "",
+        "obs": "para MQ-135 e DHT22"
+      },
+      {
+        "item": "Fio flexível 24 AWG (metros)",
+        "qtd": 2,
+        "ref": "",
+        "obs": ""
+      },
+      {
+        "item": "Fonte 5 V / 2 A com plugue P4",
+        "qtd": 1,
+        "ref": "",
+        "obs": "5,5 × 2,1 mm com positivo no centro"
+      },
+      {
+        "item": "Jack P4 fêmea de painel",
+        "qtd": 1,
+        "ref": "",
+        "obs": "furo de 8 mm"
+      },
+      {
+        "item": "Filamento PETG (kg)",
+        "qtd": 0.13,
+        "ref": "",
+        "obs": ""
+      },
+      {
+        "item": "Bastão de cola quente de alta temperatura",
+        "qtd": 1,
+        "ref": "",
+        "obs": ""
+      },
+      {
+        "item": "Abraçadeira de nylon 2,5 × 100 mm",
+        "qtd": 1,
+        "ref": "",
+        "obs": ""
+      },
+      {
+        "item": "Parafuso de parede 4 mm",
+        "qtd": 2,
+        "ref": "",
+        "obs": "bucha se a parede for de alvenaria"
+      }
+    ]
+  },
+  "seguranca": [
+    "Nunca ligue o cabo USB junto com a fonte de 5 V.",
+    "O HLK-5M05 (tensão de rede) não pode ser usado na caixa v3.",
+    "A página usa HTTP: use só na rede local.",
+    "Quem publica nos tópicos de comando pode calar os alarmes: restrinja a escrita no servidor MQTT.",
+    "Não substitui detector de fumaça ou de gás certificado."
+  ],
+  "arquivos": [
+    {
+      "caminho": "firmware/AuroraSensor/AuroraSensor.ino",
+      "bytes": 45916,
+      "sha256": "261253cb1980e83f2a678c4b21ba7a72c5c498b527b763eaaefbbf69704a3c28"
+    },
+    {
+      "caminho": "firmware/AuroraSensor/pagina.h",
+      "bytes": 19473,
+      "sha256": "7fd78759a4d60ac500af3962c3a8823a65e49a1947ca71c1b8d66c373cd704a5"
+    },
+    {
+      "caminho": "firmware/AuroraSensor/pagina.html",
+      "bytes": 19349,
+      "sha256": "e0118d67cb84d241177ae7acce6674b5e742ec116efdd15435a7e8a2f7c8e508"
+    },
+    {
+      "caminho": "firmware/gera_pagina.py",
+      "bytes": 938,
+      "sha256": "6ff0c7ecf5ffc8dc4d396adc0e4682dc04643f2b90c4aa09f46b89005be9a0f0"
+    },
+    {
+      "caminho": "hardware/BOM.csv",
+      "bytes": 1210,
+      "sha256": "29da4bc7c4e9b5a722094f30d078ddb1905679063201a61a7b5a0327d277ac0a"
+    },
+    {
+      "caminho": "hardware/caixa/Aurora_caixa_v3.step",
+      "bytes": 3615686,
+      "sha256": "c86701ce4bae0a4599b734b60f5914229e0cdd2aa49b9fe58e84dda2d827b9f3"
+    },
+    {
+      "caminho": "hardware/caixa/Aurora_caixa_v3_base.stl",
+      "bytes": 229684,
+      "sha256": "136f3b7743f920aaa31b59df512b58cfc0e435e3d431a0db700e33736301ba88"
+    },
+    {
+      "caminho": "hardware/caixa/Aurora_caixa_v3_parametrica.py",
+      "bytes": 7499,
+      "sha256": "ba05f22802f7d4184bf86614e8f2c9de02ec00505bcebfe83421c9326679784a"
+    },
+    {
+      "caminho": "hardware/caixa/Aurora_caixa_v3_tampa.stl",
+      "bytes": 999784,
+      "sha256": "c8f84f1a91c106ccd87d6415db5a1e8603fe18c186a8ef1fd47def5b2a86e3aa"
+    },
+    {
+      "caminho": "hardware/esquema/Aurora_Sensor_esquema_rev4.4.pdf",
+      "bytes": 39569,
+      "sha256": "58337228c6babb10bd16ac3df192129fb016868c3412a636017c9243062023e7"
+    },
+    {
+      "caminho": "hardware/esquema/Aurora_Sensor_esquema_rev4.4.png",
+      "bytes": 495871,
+      "sha256": "3fb198d585ca39368af7a5b17bf00e035c0abcf7e32e8e0dff99db15213faa9e"
+    },
+    {
+      "caminho": "hardware/placa/Aurora_placa_5x7_montagem.pdf",
+      "bytes": 198203,
+      "sha256": "3c358639af7416f5885544e468d24fd550053aeb3107b3ec5ccb4f615fe7ccaf"
+    },
+    {
+      "caminho": "hardware/placa/Aurora_placa_frente.png",
+      "bytes": 545904,
+      "sha256": "c70d091ce3dfd0f27069882877f952b985751f3da77d40f0c967e6f47ca8bfcc"
+    },
+    {
+      "caminho": "hardware/placa/Aurora_placa_traseira.png",
+      "bytes": 691308,
+      "sha256": "0fc79427ac0f820a1df02f46ea6b1852c3225d6414a1885feee13fb035c465d6"
+    },
+    {
+      "caminho": "hardware/placa/layout.json",
+      "bytes": 3412,
+      "sha256": "0998c012bac30643935f66f9e27494de79e7ce11d2d3b09fa68acc2e505ba595"
+    },
+    {
+      "caminho": "servidor-mqtt/LEIA-ME.md",
+      "bytes": 1923,
+      "sha256": "6266dc156d139fc340273b8f16c05b02decd13a0709eccc617d70d995f34e531"
+    },
+    {
+      "caminho": "servidor-mqtt/config/mosquitto.conf",
+      "bytes": 288,
+      "sha256": "0f2d9214c99df574e80f31bbef4ab4caf53d36eafa3dcdd8414b355db33583ca"
+    },
+    {
+      "caminho": "servidor-mqtt/config/permissoes.acl",
+      "bytes": 465,
+      "sha256": "c08ce61f64bf92ca899fd60188eea6471770e068aa4208fb5a7da55f3b03a7f8"
+    },
+    {
+      "caminho": "servidor-mqtt/docker-compose.yml",
+      "bytes": 321,
+      "sha256": "871afa051593776d1d3e73ce116de51bce89554f959f4d7472acc3538ecfccdc"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+# Servidor: le tudo e e o unico que manda comandos
+user servidor
+topic readwrite auroralab/#
+
+# Sensores: um usuario para os quatro. Cada um so escreve no proprio topico,
+# porque o identificador MQTT (%c) e o mesmo do topico: aurora-xxxxxx
+user sensores
+topic read auroralab/todos/comando
+
+pattern write auroralab/%c/status
+pattern write auroralab/%c/telemetria
+pattern write auroralab/%c/alarme
+pattern write auroralab/%c/sirene
+pattern read auroralab/%c/comando

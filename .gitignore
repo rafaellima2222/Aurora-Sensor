@@ -1,0 +1,18 @@
+# senhas do servidor MQTT
+servidor-mqtt/config/senhas
+# simulador
+testes/simulador/lib/
+testes/simulador/sim
+testes/simulador/main_sim.cpp
+testes/simulador/nvs_*
+testes/simulador/n[0-9]/
+testes/simulador/r/
+testes/simulador/mq/
+testes/simulador/*.log
+testes/simulador/sensores.txt*
+testes/simulador/telas.png
+# gerais
+__pycache__/
+build/
+*.bin
+.DS_Store
